@@ -1,0 +1,25 @@
+services:
+  riven-catalog:
+    build: .
+    container_name: riven-catalog
+    restart: unless-stopped
+    ports:
+      - "8700:8700"
+    environment:
+      - ROUTERS=http://172.25.0.1:11400,http://172.25.0.1:11599
+      - PORT=8700
+      - DISCOVERY_INTERVAL=60000
+      - PROBE_INTERVAL=300000
+      - PROBE_TIMEOUT=8000
+      - PROBE_SPACING=10000
+    networks:
+      - coolify
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8700/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  coolify:
+    external: true
